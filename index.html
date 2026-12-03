@@ -143,9 +143,10 @@
   <!-- Schritt 1 -->
   <section id="step1">
     <h1>🎄 Wichteln 2026 🎄</h1>
-    <p class="sub">Gib deinen Namen ein und zieh deinen geheimen Wichtel. Die Ziehung ist zufällig, und niemand sieht, wen du hast!</p>
+    <p class="sub">Gib deinen Namen und dein persönliches Passwort ein und zieh deinen geheimen Wichtel. Die Ziehung ist zufällig, jeder darf nur einmal ziehen, und niemand sieht, wen du hast!</p>
     <div class="people" id="people"></div>
     <input id="name" placeholder="Dein Name" autocomplete="off">
+    <input id="pw" type="password" placeholder="Dein Passwort 🔑" autocomplete="off" style="margin-top:10px">
     <button id="drawBtn">🎁 Wichtel ziehen</button>
     <p class="err" id="err"></p>
   </section>
@@ -173,39 +174,64 @@
 
 <script>
 (function(){
-  // Teilnehmerliste
-  const PEOPLE = ["Dominik","Jake","Fabian","Bastian"];
+  // Datenbank (Supabase)
+  const API = "https://svtmomxzoztfmrbaubgk.supabase.co/rest/v1/rpc/";
+  const KEY = "sb_publishable_plU4sPiRtll3n-twJG8i2Q_vCi2TMGl";
+  const rpc = (fn, body) => fetch(API + fn, {
+    method: "POST",
+    headers: { "apikey": KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body || {})
+  }).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
 
-  const _k="x7Kq!snow",_d="03152f1e4c1a00061c5a0d6b536b12050a555417691b40180b4d4d58150f1e4c1a00061c5a1b6b5347120c06161615715103310f1c03115625530d534c0d160b4322104f51544f553e562918401d4c12";
-  const pool = JSON.parse(_d.match(/../g).map((h,i)=>String.fromCharCode(parseInt(h,16)^_k.charCodeAt(i%_k.length))).join(""));
-
-  const norm = s => s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  let PEOPLE = [];
   const $ = id => document.getElementById(id);
-  const store = {
-    get(k){try{return localStorage.getItem(k)}catch(e){return null}},
-    set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  };
 
-  // Chips
-  function renderPeople(){
-    $("people").innerHTML = PEOPLE.map(p=>{
-      const done = store.get("w26_"+norm(p));
-      return `<span class="chip${done?" done":""}">${p}</span>`;
-    }).join("");
+  // Chips (wer schon gezogen hat, ist durchgestrichen)
+  async function renderPeople(){
+    try{
+      const list = await rpc("wichtel_status");
+      PEOPLE = list.map(p=>p.name);
+      $("people").innerHTML = list.map(p=>`<span class="chip${p.gezogen?" done":""}">${p.gezogen?"✅ ":""}${p.name}</span>`).join("");
+    }catch(e){
+      $("people").innerHTML = '<span class="chip">Lade Teilnehmer …</span>';
+      setTimeout(renderPeople, 3000);
+    }
   }
   renderPeople();
 
   function show(n){["step1","step2","step3"].forEach((s,i)=>$(s).classList.toggle("hidden",i+1!==n))}
 
-  function draw(){
-    const raw = $("name").value;
-    const key = norm(raw);
-    $("err").textContent = "";
-    if(!key){ $("err").textContent = "Bitte gib deinen Namen ein."; return; }
-    const me = PEOPLE.find(p=>norm(p)===key);
-    if(!me || !pool[key]){ $("err").textContent = "Diesen Namen gibt es in der Wichtel-Gruppe nicht."; return; }
+  const FEHLER = {
+    unbekannt: "Diesen Namen gibt es in der Wichtel-Gruppe nicht.",
+    passwort: "Das Passwort passt nicht zu diesem Namen. 🔒",
+    schon_gezogen: "Du hast schon gezogen! Jeder darf nur einmal. 🎅"
+  };
 
-    const target = pool[key];
+  let busy = false;
+  async function draw(){
+    if(busy) return;
+    const name = $("name").value.trim();
+    const pw = $("pw").value.trim();
+    $("err").textContent = "";
+    if(!name){ $("err").textContent = "Bitte gib deinen Namen ein."; return; }
+    if(!pw){ $("err").textContent = "Bitte gib dein Passwort ein."; return; }
+
+    busy = true; $("drawBtn").textContent = "⏳ Einen Moment …";
+    let res;
+    try{ res = await rpc("wichtel_ziehen", { p_name: name, p_passwort: pw }); }
+    catch(e){ res = { ok:false, fehler:"netz" }; }
+    busy = false; $("drawBtn").textContent = "🎁 Wichtel ziehen";
+
+    if(!res.ok){
+      $("err").textContent = FEHLER[res.fehler] || "Verbindungsproblem – bitte nochmal versuchen.";
+      if(res.fehler === "schon_gezogen") say("Ho ho ho! Du hast schon gezogen. Einmal reicht! 😉");
+      if(res.fehler === "passwort") say("Hmm… das Passwort stimmt nicht. Schummeln gilt nicht! 🧐");
+      renderPeople();
+      return;
+    }
+
+    const me = res.name, target = res.ziel;
+    $("pw").value = "";
     const others = PEOPLE.filter(p=>p!==me);
     show(2);
     say("Trommelwirbel… 🥁 Ich ziehe für dich, " + me + "!");
@@ -263,7 +289,6 @@
   $("stars").innerHTML = st;
 
   function reveal(me,target){
-    store.set("w26_"+norm(me),"1");
     say("Ho ho ho, " + me + "! 🎉 Viel Spaß beim Besorgen. Denk dran: <b>maximal 20 €!</b>");
     $("hello").textContent = "Hallo " + me + "! 🎅";
     $("result").textContent = target;
@@ -286,7 +311,7 @@
   }
 
   $("drawBtn").onclick = draw;
-  $("name").addEventListener("keydown",e=>{ if(e.key==="Enter") draw(); });
+  ["name","pw"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") draw(); }));
   $("backBtn").onclick = ()=>{ $("name").value=""; renderPeople(); show(1); say(RULE); };
 
   // Schnee
