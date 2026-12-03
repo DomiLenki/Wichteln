@@ -43,10 +43,101 @@
   footer{position:fixed;bottom:10px;width:100%;text-align:center;font-size:.75rem;opacity:.4;z-index:1}
   .confetti{position:fixed;top:-20px;z-index:2;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  /* Layout */
+  body{flex-direction:column;padding-top:60px}
+  .wrap{position:relative;z-index:1;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center}
+
+  /* Lichterkette */
+  .lights{position:fixed;top:0;left:0;right:0;height:50px;z-index:3;display:flex;justify-content:space-around;pointer-events:none}
+  .lights::before{content:"";position:absolute;top:-30px;left:-5%;width:110%;height:50px;border-bottom:2px solid #2a3b2a;border-radius:0 0 50% 50%/0 0 30px 30px}
+  .bulb{position:relative;width:12px;height:20px;border-radius:50%;margin-top:14px;animation:glow 1.2s infinite alternate}
+  .bulb::before{content:"";position:absolute;top:-5px;left:3px;width:6px;height:6px;background:#333;border-radius:2px}
+  .bulb:nth-child(even){margin-top:20px}
+  .bulb:nth-child(4n+1){background:#ff3b5c;color:#ff3b5c}
+  .bulb:nth-child(4n+2){background:#ffd24a;color:#ffd24a;animation-delay:.3s}
+  .bulb:nth-child(4n+3){background:#3bff8a;color:#3bff8a;animation-delay:.6s}
+  .bulb:nth-child(4n+4){background:#4ac8ff;color:#4ac8ff;animation-delay:.9s}
+  @keyframes glow{from{opacity:.35;box-shadow:none}to{opacity:1;box-shadow:0 0 14px 4px currentColor}}
+
+  /* Schlitten */
+  .sleigh{position:fixed;top:12%;left:-260px;z-index:0;font-size:2.4rem;white-space:nowrap;pointer-events:none;
+    filter:drop-shadow(0 0 8px rgba(255,255,255,.5));animation:fly 16s linear infinite}
+  .sleigh span{display:inline-block;transform:scaleX(-1)}
+  .sleigh .trail{font-size:1rem;opacity:.8}
+  @keyframes fly{
+    0%{transform:translate(0,0) rotate(-4deg)}
+    25%{transform:translate(32vw,-30px) rotate(3deg)}
+    50%{transform:translate(64vw,10px) rotate(-3deg)}
+    60%,100%{transform:translate(calc(100vw + 300px),-40px) rotate(2deg)}}
+
+  /* Weihnachtsmann */
+  .santa-row{display:flex;align-items:flex-end;gap:6px;width:100%;margin-bottom:-14px;z-index:2}
+  .santa{width:120px;flex-shrink:0;animation:bounce 2.2s ease-in-out infinite;cursor:pointer}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .santa .arm{transform-origin:92px 100px;animation:wave 1s ease-in-out infinite alternate}
+  @keyframes wave{from{transform:rotate(-15deg)}to{transform:rotate(25deg)}}
+  .santa .eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+  .santa.jump{animation:jump .6s ease}
+  @keyframes jump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-30px) rotate(-8deg)}}
+  .bubble{position:relative;flex:1;background:#fff;color:#1a1a1a;border-radius:18px;padding:12px 14px;
+    margin-bottom:70px;font-size:.92rem;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.35);
+    animation:bubbleIn .6s cubic-bezier(.2,1.6,.4,1) both .4s}
+  .bubble::after{content:"";position:absolute;left:-10px;bottom:18px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+  .bubble b{color:var(--red)}
+  .bubble .price{display:inline-block;background:var(--green);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;margin-top:4px}
+  @keyframes bubbleIn{from{opacity:0;transform:scale(.3) translateX(-30px)}to{opacity:1;transform:scale(1)}}
+  .cursor::after{content:"|";animation:cur .7s infinite}
+  @keyframes cur{50%{opacity:0}}
+
+  .rule-box{margin-top:16px;padding:10px;border-radius:12px;background:rgba(31,111,74,.35);border:1px solid rgba(255,255,255,.2);font-weight:700}
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:tw 2s infinite alternate}
+  @keyframes tw{from{opacity:.15}to{opacity:1}}
 </style>
 </head>
 <body>
+<div class="stars" id="stars"></div>
 <canvas id="snow"></canvas>
+<div class="lights" id="lights"></div>
+<div class="sleigh"><span class="trail">✨✨✨</span><span>🦌🦌🦌🛷</span></div>
+
+<div class="wrap">
+<div class="santa-row">
+  <svg class="santa" id="santa" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+    <!-- Körper -->
+    <ellipse cx="60" cy="122" rx="40" ry="28" fill="#c8102e"/>
+    <rect x="58" y="96" width="5" height="52" fill="#fff"/>
+    <rect x="22" y="116" width="76" height="9" fill="#1a1a1a"/>
+    <rect x="52" y="113" width="16" height="15" rx="2" fill="none" stroke="#f4c95d" stroke-width="3"/>
+    <!-- linker Arm -->
+    <path d="M26 104 Q10 118 18 134" stroke="#c8102e" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <circle cx="18" cy="136" r="7" fill="#1a1a1a"/>
+    <!-- winkender Arm -->
+    <g class="arm">
+      <path d="M92 100 Q110 88 112 68" stroke="#c8102e" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <rect x="104" y="60" width="16" height="7" rx="3" fill="#fff"/>
+      <circle cx="112" cy="55" r="8" fill="#1a1a1a"/>
+    </g>
+    <!-- Gesicht -->
+    <circle cx="60" cy="62" r="24" fill="#f5c7a1"/>
+    <circle cx="44" cy="68" r="5" fill="#ff9aa8" opacity=".6"/>
+    <circle cx="76" cy="68" r="5" fill="#ff9aa8" opacity=".6"/>
+    <ellipse class="eye" cx="51" cy="58" rx="3" ry="3.5" fill="#1a1a1a"/>
+    <ellipse class="eye" cx="69" cy="58" rx="3" ry="3.5" fill="#1a1a1a"/>
+    <!-- Bart -->
+    <path d="M34 66 Q36 104 60 108 Q84 104 86 66 Q78 80 60 80 Q42 80 34 66Z" fill="#fff"/>
+    <path d="M48 76 Q54 70 60 75 Q66 70 72 76 Q66 80 60 78 Q54 80 48 76Z" fill="#f0f0f0" stroke="#ddd"/>
+    <circle cx="60" cy="68" r="5" fill="#e88a7a"/>
+    <path d="M54 86 Q60 91 66 86" stroke="#c0605a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Mütze -->
+    <path d="M36 46 Q50 6 92 14 Q78 22 84 46Z" fill="#c8102e"/>
+    <circle cx="94" cy="14" r="8" fill="#fff"/>
+    <rect x="32" y="40" width="56" height="12" rx="6" fill="#fff"/>
+  </svg>
+  <div class="bubble"><span id="bubbleText" class="cursor"></span></div>
+</div>
 
 <div class="card">
   <!-- Schritt 1 -->
@@ -71,9 +162,11 @@
     <p class="sub" id="hello" style="margin-bottom:4px"></p>
     <p style="font-size:1.1rem">Du beschenkst dieses Jahr:</p>
     <div class="result-name" id="result"></div>
+    <div class="rule-box">🎁 Geschenk-Wert: 0 – 20 € (maximal 20 €!)</div>
     <p class="hint">🤫 Psst! Verrate es niemandem.<br>Mach am besten einen Screenshot.</p>
     <button class="ghost" id="backBtn" style="margin-top:22px">Fertig – Seite für den Nächsten freigeben</button>
   </section>
+</div>
 </div>
 
 <footer>Wichtel-Ziehung · zufällig & geheim · 🎅</footer>
@@ -115,6 +208,7 @@
     const target = pool[key];
     const others = PEOPLE.filter(p=>p!==me);
     show(2);
+    say("Trommelwirbel… 🥁 Ich ziehe für dich, " + me + "!");
 
     // Lostrommel-Animation, wird immer langsamer
     let i = 0, delay = 60, total = 0;
@@ -127,8 +221,50 @@
     })();
   }
 
+  // Sprechblase
+  const RULE = 'Ho ho ho! 🎅 <b>Wichtel-Regel:</b><br>Das Geschenk darf <span class="price">0 – 20 €</span> kosten, <b>maximal 20 €!</b>';
+  let typing = null;
+  function say(html, speed){
+    const el = $("bubbleText");
+    clearTimeout(typing);
+    el.classList.add("cursor");
+    // Text Zeichen für Zeichen tippen, HTML-Tags am Stück
+    const parts = html.match(/<[^>]+>|&[a-z]+;|[\s\S]/gu);
+    let i = 0, out = "";
+    (function tick(){
+      if(i < parts.length){
+        out += parts[i++];
+        el.innerHTML = out;
+        typing = setTimeout(tick, parts[i-1].startsWith("<") ? 0 : (speed||28));
+      } else el.classList.remove("cursor");
+    })();
+  }
+  setTimeout(()=>say(RULE), 900);
+
+  const santa = $("santa");
+  const jokes = [
+    "Ho ho ho! Nicht kitzeln! 😆",
+    "Wichtig: <b>maximal 20 €!</b> 💶",
+    "Ich hab dich gesehen… warst du brav? 👀",
+    "Meine Rentiere fliegen gleich wieder vorbei! 🦌",
+    RULE
+  ];
+  let j = 0;
+  santa.addEventListener("click",()=>{
+    santa.classList.remove("jump"); void santa.offsetWidth; santa.classList.add("jump");
+    say(jokes[j++ % jokes.length], 18);
+  });
+
+  // Lichterkette + Sterne
+  const n = Math.max(10, Math.floor(innerWidth/45));
+  $("lights").innerHTML = '<span class="bulb"></span>'.repeat(n);
+  let st = "";
+  for(let i=0;i<70;i++) st += `<span class="star" style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${Math.random()*2}s;animation-duration:${1+Math.random()*2}s"></span>`;
+  $("stars").innerHTML = st;
+
   function reveal(me,target){
     store.set("w26_"+norm(me),"1");
+    say("Ho ho ho, " + me + "! 🎉 Viel Spaß beim Besorgen. Denk dran: <b>maximal 20 €!</b>");
     $("hello").textContent = "Hallo " + me + "! 🎅";
     $("result").textContent = target;
     show(3);
@@ -151,7 +287,7 @@
 
   $("drawBtn").onclick = draw;
   $("name").addEventListener("keydown",e=>{ if(e.key==="Enter") draw(); });
-  $("backBtn").onclick = ()=>{ $("name").value=""; renderPeople(); show(1); };
+  $("backBtn").onclick = ()=>{ $("name").value=""; renderPeople(); show(1); say(RULE); };
 
   // Schnee
   const cv=$("snow"), ctx=cv.getContext("2d"); let W,H,flakes=[];
