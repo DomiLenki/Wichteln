@@ -47,6 +47,7 @@
   @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
   .slot{margin:18px auto;height:70px;width:100%;border-radius:16px;background:rgba(0,0,0,.3);
     border:2px dashed var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800}
+  .result-name.blur{filter:blur(14px);cursor:pointer;user-select:none}
   .result-name{font-family:'Mountains of Christmas',cursive;font-size:3.2rem;color:var(--gold);margin:10px 0;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
   .rule-box{margin-top:14px;padding:10px;border-radius:12px;background:rgba(31,111,74,.35);border:1px solid rgba(255,255,255,.2);font-weight:700}
@@ -155,9 +156,9 @@
   <!-- Name eingeben -->
   <section id="v-name" class="hidden">
     <h2 id="nameKlasse"></h2>
-    <p class="sub">Gib deinen Vor- und Nachnamen ein, damit dich alle erkennen.</p>
-    <label>Dein Name</label>
-    <input id="joinName" placeholder="z. B. Lena Müller" autocomplete="off" maxlength="40">
+    <p class="sub">Gib deinen <b>echten Vor- und Nachnamen</b> ein. Fantasienamen löscht die Lehrkraft wieder.</p>
+    <label>Vor- und Nachname</label>
+    <input id="joinName" placeholder="z. B. Lena Müller" autocomplete="off" autocapitalize="words" maxlength="40">
     <button id="btnJoin">🎁 Mitmachen</button>
     <p class="err" id="errName"></p>
     <button class="link" id="toPin">Schon beigetreten? Mit PIN anmelden</button>
@@ -208,8 +209,9 @@
     <p class="sub" id="resHello" style="margin-bottom:4px"></p>
     <p style="font-size:1.1rem">Du beschenkst:</p>
     <div class="result-name" id="resName"></div>
+    <button class="ghost" id="btnHide" style="margin-top:4px;padding:10px">🙈 Verdecken</button>
     <div class="rule-box" id="resRule"></div>
-    <p class="hint">🤫 Psst! Verrate es niemandem.<br>Du kannst die Seite jederzeit wieder öffnen.</p>
+    <p class="hint">🤫 Psst! Nur du siehst, wen du gezogen hast, nicht mal die Lehrkraft.<br>Du kannst die Seite jederzeit wieder öffnen.</p>
     <button class="link" id="logout1">Abmelden</button>
   </section>
 
@@ -238,7 +240,7 @@
     <div class="people" id="tList"></div>
     <button id="btnDraw">🎲 Jetzt auslosen</button>
     <p class="err" id="errTeacher"></p>
-    <div class="box hidden" id="tDone" style="text-align:center">✅ <b>Ausgelost!</b><br>Alle Schüler sehen jetzt auf ihrem Handy ihren Wichtelpartner.</div>
+    <div class="box hidden" id="tDone" style="text-align:center">✅ <b>Ausgelost!</b><br>Jeder Schüler sieht jetzt nur seinen eigenen Wichtelpartner. Die Paare sind geheim, auch für dich.</div>
   </section>
 
 </div>
@@ -282,6 +284,20 @@
     return "u";
   }
 
+  // ---------- Namen prüfen ----------
+  const KLEIN = new Set(["von","van","der","den","de","zu","da","di","del","el","al","ten","ter"]);
+  function fixName(v){
+    return v.trim().replace(/\s+/g," ").split(" ").map((w,i)=>{
+      if(i>0 && KLEIN.has(w.toLowerCase())) return w.toLowerCase();
+      return w.split("-").map(t => t ? t.charAt(0).toLocaleUpperCase("de") + t.slice(1).toLocaleLowerCase("de") : t).join("-");
+    }).join(" ");
+  }
+  const FAKE = ["test","asdf","name","vorname","ich","du","hallo","hi","xxx","abc","lol","niemand","keiner","anonym","anonymous","gast","user","admin","santa","weihnachtsmann","nikolaus","wichtel","geheim"];
+  function nameOk(n){
+    return /^\p{L}[\p{L}'-]+( \p{L}[\p{L}'-]*)* \p{L}[\p{L}'-]+$/u.test(n) && n.length <= 40
+      && !FAKE.includes(n.split(" ")[0].toLowerCase()) && !/(.)\1\1/i.test(n);
+  }
+
   // ---------- Schüler ----------
   let code = "";
   async function checkCode(){
@@ -302,9 +318,10 @@
   let busy = false;
   async function join(){
     if(busy) return;
-    const name = $("joinName").value.trim().replace(/\s+/g," ");
+    const name = fixName($("joinName").value);
+    $("joinName").value = name;
     $("errName").textContent = "";
-    if(name.length < 2){ $("errName").textContent = "Bitte gib deinen Namen ein."; return; }
+    if(!nameOk(name)){ $("errName").textContent = "Bitte gib deinen echten Vor- und Nachnamen ein (z. B. Lena Müller)."; return; }
     busy = true; $("btnJoin").disabled = true;
     await loadNL();
     let r; try{ r = await rpc("wk_beitreten", {p_code:code, p_name:name, p_g:art(name)}); }catch(e){ r = {ok:false, fehler:"netz"}; }
@@ -313,7 +330,7 @@
       $("errName").textContent = ({
         code:"Diesen Code gibt es nicht mehr.", geschlossen:"In dieser Klasse wurde schon ausgelost.",
         name_vergeben:"Diesen Namen gibt es in der Klasse schon. Schon beigetreten? Dann mit PIN anmelden.",
-        name:"Bitte gib deinen Namen ein."
+        name:"Bitte gib deinen echten Vor- und Nachnamen ein (z. B. Lena Müller)."
       })[r.fehler] || "Verbindungsproblem – nochmal versuchen.";
       return;
     }
@@ -329,7 +346,9 @@
     $("btnPin").disabled = true;
     let r; try{ r = await rpc("wk_pin_login", {p_code:code, p_name:name, p_pin:pin}); }catch(e){ r = {ok:false}; }
     $("btnPin").disabled = false;
-    if(!r.ok){ $("errPin").textContent = "Name oder PIN stimmt nicht. 🔒"; return; }
+    if(!r.ok){ $("errPin").textContent = r.fehler === "gesperrt"
+      ? "Zu viele falsche Versuche. Dieser Name ist 30 Minuten gesperrt. 🔒"
+      : "Name oder PIN stimmt nicht. Nach 5 Fehlversuchen wird gesperrt. 🔒"; return; }
     store.set("wk_token", r.token); me();
   }
 
@@ -342,7 +361,7 @@
     ME = r;
     if(r.status === "gelost"){
       stopPoll();
-      if(store.get("wk_seen_"+t)) showResult(); else if(!revealed){ show("v-ready"); say("Ho ho ho! 🎅 Es ist so weit, dein Wichtel wartet!"); }
+      if(store.get("wk_seen_"+t)) showResult(true); else if(!revealed){ show("v-ready"); say("Ho ho ho! 🎅 Es ist so weit, dein Wichtel wartet!"); }
       return;
     }
     $("waitHello").textContent = "Hallo " + r.name + "!";
@@ -368,9 +387,11 @@
     })();
   }
 
-  function showResult(){
+  function showResult(hidden){
     $("resHello").textContent = "Hallo " + ME.name + "! 🎅";
     $("resName").textContent = ME.ziel || "?";
+    $("resName").classList.toggle("blur", !!hidden);
+    $("btnHide").textContent = hidden ? "👀 Antippen zum Anzeigen" : "🙈 Verdecken";
     $("resRule").textContent = `🎁 Geschenk-Wert: 0 – ${ME.budget} € (maximal ${ME.budget} €!)`;
     show("v-result");
     say(`Ho ho ho, ${esc(ME.name)}! Denk dran: <b>maximal ${ME.budget} €!</b> 🎁`);
@@ -443,6 +464,10 @@
   $("toTeacher").onclick = () => { show("v-create"); say("Ho ho ho! Lege eine Klasse an und teile den Code mit allen. 🎄"); };
   $("btnCreate").onclick = create;
   $("btnReveal").onclick = reveal;
+  const toggleHide = () => { const h = !$("resName").classList.contains("blur");
+    $("resName").classList.toggle("blur", h); $("btnHide").textContent = h ? "👀 Antippen zum Anzeigen" : "🙈 Verdecken"; };
+  $("btnHide").onclick = toggleHide;
+  $("resName").onclick = () => { if($("resName").classList.contains("blur")) toggleHide(); };
   $("btnDraw").onclick = draw;
   $("tList").onclick = async e => {
     const id = e.target.dataset && e.target.dataset.id; if(!id) return;
