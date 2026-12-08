@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wichteln 2026 🎁 Geheime Ziehung</title>
+<title>Klassen-Wichteln 🎁</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -11,42 +11,53 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Nunito',sans-serif;min-height:100vh;color:var(--snow);
     background:radial-gradient(ellipse at top,#16365a 0%,var(--dark) 60%,#050d16 100%);
-    display:flex;align-items:center;justify-content:center;overflow-x:hidden;padding:20px}
+    display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden;padding:60px 16px 40px}
   canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
-  .card{position:relative;z-index:1;width:100%;max-width:440px;background:rgba(255,255,255,.07);
+  .wrap{position:relative;z-index:1;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center}
+  .card{position:relative;width:100%;background:rgba(255,255,255,.07);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);
-    border-radius:24px;padding:34px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}
-  h1{font-family:'Mountains of Christmas',cursive;font-size:2.7rem;color:var(--gold);line-height:1.1}
-  .sub{opacity:.8;margin:8px 0 24px;font-size:.98rem}
-  .people{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
-  .chip{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:600}
-  .chip.done{opacity:.45;text-decoration:line-through}
-  input{width:100%;padding:15px 18px;border-radius:14px;border:2px solid rgba(255,255,255,.2);
-    background:rgba(0,0,0,.25);color:#fff;font-size:1.1rem;font-family:inherit;outline:none;transition:.2s}
+    border-radius:24px;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  h1{font-family:'Mountains of Christmas',cursive;font-size:2.6rem;color:var(--gold);line-height:1.1}
+  h2{font-family:'Mountains of Christmas',cursive;font-size:2rem;color:var(--gold);margin-bottom:6px}
+  .sub{opacity:.82;margin:8px 0 20px;font-size:.98rem;line-height:1.45}
+  label{display:block;text-align:left;font-size:.85rem;font-weight:700;opacity:.8;margin:12px 0 6px}
+  input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.2);
+    background:rgba(0,0,0,.25);color:#fff;font-size:1.08rem;font-family:inherit;outline:none;transition:.2s}
   input:focus{border-color:var(--gold)}
-  button{width:100%;margin-top:14px;padding:16px;border:none;border-radius:14px;cursor:pointer;
-    background:linear-gradient(135deg,#e0243f,var(--red));color:#fff;font-size:1.15rem;font-weight:800;
+  input.code{text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800;font-size:1.5rem}
+  button{width:100%;margin-top:14px;padding:15px;border:none;border-radius:14px;cursor:pointer;
+    background:linear-gradient(135deg,#e0243f,var(--red));color:#fff;font-size:1.1rem;font-weight:800;
     font-family:inherit;box-shadow:0 8px 22px rgba(200,16,46,.45);transition:transform .15s}
   button:active{transform:scale(.97)}
+  button:disabled{opacity:.5;cursor:default}
+  button.green{background:linear-gradient(135deg,#2a9161,var(--green));box-shadow:0 8px 22px rgba(31,111,74,.45)}
   button.ghost{background:transparent;box-shadow:none;border:1px solid rgba(255,255,255,.25);font-size:.95rem;font-weight:600}
+  .link{background:none;border:none;box-shadow:none;color:var(--gold);font-size:.9rem;font-weight:600;text-decoration:underline;margin-top:10px;padding:6px;width:auto}
   .err{color:#ff9aa8;margin-top:12px;min-height:1.2em;font-size:.95rem}
-  .hidden{display:none}
+  .hidden{display:none!important}
+  .bigcode{font-size:2.6rem;font-weight:800;letter-spacing:8px;color:var(--gold);background:rgba(0,0,0,.3);
+    border:2px dashed var(--gold);border-radius:16px;padding:12px;margin:10px 0}
+  .box{background:rgba(0,0,0,.25);border-radius:14px;padding:12px;margin-top:14px;font-size:.9rem;text-align:left;line-height:1.45}
+  .box code{word-break:break-all;color:var(--gold)}
+  .people{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+  .chip{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:6px;animation:pop .4s ease}
+  .chip .x{cursor:pointer;opacity:.6;font-weight:800}
+  .count{font-size:3rem;font-weight:800;color:var(--gold)}
   .gift{font-size:5rem;display:inline-block;animation:shake .5s infinite}
   @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
   .slot{margin:18px auto;height:70px;width:100%;border-radius:16px;background:rgba(0,0,0,.3);
-    border:2px dashed var(--gold);display:flex;align-items:center;justify-content:center;
-    font-size:2rem;font-weight:800;letter-spacing:.5px}
-  .result-name{font-family:'Mountains of Christmas',cursive;font-size:3.4rem;color:var(--gold);
-    margin:10px 0;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+    border:2px dashed var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800}
+  .result-name{font-family:'Mountains of Christmas',cursive;font-size:3.2rem;color:var(--gold);margin:10px 0;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+  .rule-box{margin-top:14px;padding:10px;border-radius:12px;background:rgba(31,111,74,.35);border:1px solid rgba(255,255,255,.2);font-weight:700}
   .hint{opacity:.75;font-size:.9rem;margin-top:14px;line-height:1.5}
-  footer{position:fixed;bottom:10px;width:100%;text-align:center;font-size:.75rem;opacity:.4;z-index:1}
-  .confetti{position:fixed;top:-20px;z-index:2;pointer-events:none;animation:fall linear forwards}
+  .pin{font-size:2rem;font-weight:800;letter-spacing:6px;color:var(--gold)}
+  .dots span{animation:dot 1.4s infinite;opacity:0}
+  .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+  @keyframes dot{50%{opacity:1}}
+  footer{position:relative;margin-top:24px;width:100%;text-align:center;font-size:.75rem;opacity:.4;z-index:1}
+  .confetti{position:fixed;top:-20px;z-index:5;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-
-  /* Layout */
-  body{flex-direction:column;padding-top:60px}
-  .wrap{position:relative;z-index:1;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center}
 
   /* Lichterkette */
   .lights{position:fixed;top:0;left:0;right:0;height:50px;z-index:3;display:flex;justify-content:space-around;pointer-events:none}
@@ -65,15 +76,12 @@
     filter:drop-shadow(0 0 8px rgba(255,255,255,.5));animation:fly 16s linear infinite}
   .sleigh span{display:inline-block;transform:scaleX(-1)}
   .sleigh .trail{font-size:1rem;opacity:.8}
-  @keyframes fly{
-    0%{transform:translate(0,0) rotate(-4deg)}
-    25%{transform:translate(32vw,-30px) rotate(3deg)}
-    50%{transform:translate(64vw,10px) rotate(-3deg)}
-    60%,100%{transform:translate(calc(100vw + 300px),-40px) rotate(2deg)}}
+  @keyframes fly{0%{transform:translate(0,0) rotate(-4deg)}25%{transform:translate(32vw,-30px) rotate(3deg)}
+    50%{transform:translate(64vw,10px) rotate(-3deg)}60%,100%{transform:translate(calc(100vw + 300px),-40px) rotate(2deg)}}
 
   /* Weihnachtsmann */
   .santa-row{display:flex;align-items:flex-end;gap:6px;width:100%;margin-bottom:-14px;z-index:2}
-  .santa{width:120px;flex-shrink:0;animation:bounce 2.2s ease-in-out infinite;cursor:pointer}
+  .santa{width:115px;flex-shrink:0;animation:bounce 2.2s ease-in-out infinite;cursor:pointer}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
   .santa .arm{transform-origin:92px 100px;animation:wave 1s ease-in-out infinite alternate}
   @keyframes wave{from{transform:rotate(-15deg)}to{transform:rotate(25deg)}}
@@ -86,12 +94,10 @@
     animation:bubbleIn .6s cubic-bezier(.2,1.6,.4,1) both .4s}
   .bubble::after{content:"";position:absolute;left:-10px;bottom:18px;border:10px solid transparent;border-right-color:#fff;border-left:0}
   .bubble b{color:var(--red)}
-  .bubble .price{display:inline-block;background:var(--green);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;margin-top:4px}
+  .bubble .price{display:inline-block;background:var(--green);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800}
   @keyframes bubbleIn{from{opacity:0;transform:scale(.3) translateX(-30px)}to{opacity:1;transform:scale(1)}}
   .cursor::after{content:"|";animation:cur .7s infinite}
   @keyframes cur{50%{opacity:0}}
-
-  .rule-box{margin-top:16px;padding:10px;border-radius:12px;background:rgba(31,111,74,.35);border:1px solid rgba(255,255,255,.2);font-weight:700}
   .stars{position:fixed;inset:0;z-index:0;pointer-events:none}
   .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:tw 2s infinite alternate}
   @keyframes tw{from{opacity:.15}to{opacity:1}}
@@ -106,32 +112,26 @@
 <div class="wrap">
 <div class="santa-row">
   <svg class="santa" id="santa" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
-    <!-- Körper -->
     <ellipse cx="60" cy="122" rx="40" ry="28" fill="#c8102e"/>
     <rect x="58" y="96" width="5" height="52" fill="#fff"/>
     <rect x="22" y="116" width="76" height="9" fill="#1a1a1a"/>
     <rect x="52" y="113" width="16" height="15" rx="2" fill="none" stroke="#f4c95d" stroke-width="3"/>
-    <!-- linker Arm -->
     <path d="M26 104 Q10 118 18 134" stroke="#c8102e" stroke-width="13" fill="none" stroke-linecap="round"/>
     <circle cx="18" cy="136" r="7" fill="#1a1a1a"/>
-    <!-- winkender Arm -->
     <g class="arm">
       <path d="M92 100 Q110 88 112 68" stroke="#c8102e" stroke-width="13" fill="none" stroke-linecap="round"/>
       <rect x="104" y="60" width="16" height="7" rx="3" fill="#fff"/>
       <circle cx="112" cy="55" r="8" fill="#1a1a1a"/>
     </g>
-    <!-- Gesicht -->
     <circle cx="60" cy="62" r="24" fill="#f5c7a1"/>
     <circle cx="44" cy="68" r="5" fill="#ff9aa8" opacity=".6"/>
     <circle cx="76" cy="68" r="5" fill="#ff9aa8" opacity=".6"/>
     <ellipse class="eye" cx="51" cy="58" rx="3" ry="3.5" fill="#1a1a1a"/>
     <ellipse class="eye" cx="69" cy="58" rx="3" ry="3.5" fill="#1a1a1a"/>
-    <!-- Bart -->
     <path d="M34 66 Q36 104 60 108 Q84 104 86 66 Q78 80 60 80 Q42 80 34 66Z" fill="#fff"/>
     <path d="M48 76 Q54 70 60 75 Q66 70 72 76 Q66 80 60 78 Q54 80 48 76Z" fill="#f0f0f0" stroke="#ddd"/>
     <circle cx="60" cy="68" r="5" fill="#e88a7a"/>
     <path d="M54 86 Q60 91 66 86" stroke="#c0605a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <!-- Mütze -->
     <path d="M36 46 Q50 6 92 14 Q78 22 84 46Z" fill="#c8102e"/>
     <circle cx="94" cy="14" r="8" fill="#fff"/>
     <rect x="32" y="40" width="56" height="12" rx="6" fill="#fff"/>
@@ -140,189 +140,375 @@
 </div>
 
 <div class="card">
-  <!-- Schritt 1 -->
-  <section id="step1">
-    <h1>🎄 Wichteln 2026 🎄</h1>
-    <p class="sub">Gib deinen Namen und dein persönliches Passwort ein und zieh deinen geheimen Wichtel. Die Ziehung ist zufällig, jeder darf nur einmal ziehen, und niemand sieht, wen du hast!</p>
-    <div class="people" id="people"></div>
-    <input id="name" placeholder="Dein Name" autocomplete="off">
-    <input id="pw" type="password" placeholder="Dein Passwort 🔑" autocomplete="off" style="margin-top:10px">
-    <button id="drawBtn">🎁 Wichtel ziehen</button>
-    <p class="err" id="err"></p>
+
+  <!-- Start -->
+  <section id="v-start">
+    <h1>🎄 Klassen-Wichteln 🎄</h1>
+    <p class="sub">Tritt deiner Klasse bei. Wenn alle drin sind, lost das System für jeden komplett zufällig einen geheimen Wichtelpartner aus.</p>
+    <label>Klassen-Code</label>
+    <input id="joinCode" class="code" maxlength="6" placeholder="ABC123" autocomplete="off">
+    <button id="btnCode">Weiter ➜</button>
+    <p class="err" id="errStart"></p>
+    <button class="link" id="toTeacher">👩‍🏫 Ich bin Lehrer/in – Klasse erstellen</button>
   </section>
 
-  <!-- Schritt 2: Ziehung -->
-  <section id="step2" class="hidden">
+  <!-- Name eingeben -->
+  <section id="v-name" class="hidden">
+    <h2 id="nameKlasse"></h2>
+    <p class="sub">Gib deinen Vor- und Nachnamen ein, damit dich alle erkennen.</p>
+    <label>Dein Name</label>
+    <input id="joinName" placeholder="z. B. Lena Müller" autocomplete="off" maxlength="40">
+    <button id="btnJoin">🎁 Mitmachen</button>
+    <p class="err" id="errName"></p>
+    <button class="link" id="toPin">Schon beigetreten? Mit PIN anmelden</button>
+    <button class="link" id="backStart1">← Anderer Code</button>
+  </section>
+
+  <!-- PIN-Login -->
+  <section id="v-pin" class="hidden">
+    <h2>Wieder anmelden</h2>
+    <p class="sub">Gib deinen Namen genau wie beim Beitreten und deinen 4-stelligen PIN ein.</p>
+    <label>Dein Name</label>
+    <input id="pinName" autocomplete="off">
+    <label>Dein PIN</label>
+    <input id="pinPin" class="code" maxlength="4" inputmode="numeric" placeholder="0000">
+    <button id="btnPin">Anmelden</button>
+    <p class="err" id="errPin"></p>
+    <button class="link" id="backName">← Zurück</button>
+  </section>
+
+  <!-- Warten -->
+  <section id="v-wait" class="hidden">
+    <h2 id="waitHello"></h2>
+    <p class="sub">Du bist in der Klasse <b id="waitKlasse"></b> dabei! 🎉<br>Warte, bis deine Lehrkraft auslost<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+    <div class="count" id="waitCount">0</div>
+    <div style="opacity:.8">Schüler sind schon drin</div>
+    <div class="box">🔑 Dein PIN: <span class="pin" id="waitPin"></span><br>
+      <small>Merk ihn dir oder mach einen Screenshot. Damit kannst du dich auf einem anderen Handy anmelden.</small></div>
+    <p class="hint">Du kannst die Seite offen lassen. Sobald ausgelost wurde, geht es hier automatisch weiter.</p>
+  </section>
+
+  <!-- Bereit zum Aufdecken -->
+  <section id="v-ready" class="hidden">
+    <div class="gift">🎁</div>
+    <h2>Es wurde ausgelost!</h2>
+    <p class="sub">Dein Wichtelpartner steht fest. Bist du bereit?</p>
+    <button id="btnReveal">✨ Wichtel aufdecken</button>
+  </section>
+
+  <!-- Ziehung -->
+  <section id="v-spin" class="hidden">
     <div class="gift">🎁</div>
     <p class="sub" style="margin-top:12px">Die Lostrommel dreht sich …</p>
     <div class="slot" id="slot">?</div>
   </section>
 
-  <!-- Schritt 3: Ergebnis -->
-  <section id="step3" class="hidden">
-    <p class="sub" id="hello" style="margin-bottom:4px"></p>
-    <p style="font-size:1.1rem">Du beschenkst dieses Jahr:</p>
-    <div class="result-name" id="result"></div>
-    <div class="rule-box">🎁 Geschenk-Wert: 0 – 20 € (maximal 20 €!)</div>
-    <p class="hint">🤫 Psst! Verrate es niemandem.<br>Mach am besten einen Screenshot.</p>
-    <button class="ghost" id="backBtn" style="margin-top:22px">Fertig – Seite für den Nächsten freigeben</button>
+  <!-- Ergebnis -->
+  <section id="v-result" class="hidden">
+    <p class="sub" id="resHello" style="margin-bottom:4px"></p>
+    <p style="font-size:1.1rem">Du beschenkst:</p>
+    <div class="result-name" id="resName"></div>
+    <div class="rule-box" id="resRule"></div>
+    <p class="hint">🤫 Psst! Verrate es niemandem.<br>Du kannst die Seite jederzeit wieder öffnen.</p>
+    <button class="link" id="logout1">Abmelden</button>
   </section>
+
+  <!-- Lehrer: erstellen -->
+  <section id="v-create" class="hidden">
+    <h2>Klasse erstellen</h2>
+    <p class="sub">Du bekommst einen Code, mit dem deine Schüler beitreten. Wenn alle drin sind, klickst du auf „Auslosen“.</p>
+    <label>Name der Klasse</label>
+    <input id="crName" placeholder="z. B. 7b" maxlength="40">
+    <label>Maximaler Geschenkwert (€)</label>
+    <input id="crBudget" type="number" min="1" max="500" value="10">
+    <button class="green" id="btnCreate">Klasse erstellen</button>
+    <p class="err" id="errCreate"></p>
+    <button class="link" id="backStart2">← Zurück</button>
+  </section>
+
+  <!-- Lehrer: Übersicht -->
+  <section id="v-teacher" class="hidden">
+    <h2 id="tName"></h2>
+    <p class="sub" style="margin-bottom:4px">Code zum Beitreten:</p>
+    <div class="bigcode" id="tCode"></div>
+    <button class="ghost" id="btnCopyJoin" style="margin-top:4px">📋 Beitritts-Link kopieren</button>
+    <div class="box" id="tAdminBox">⚠️ <b>Speichere deinen Lehrer-Link</b>, um später wieder hierher zu kommen:<br><code id="tAdminLink"></code>
+      <button class="ghost" id="btnCopyAdmin" style="margin-top:8px;padding:10px">📋 Lehrer-Link kopieren</button></div>
+    <p style="margin-top:18px;font-weight:800"><span id="tCount">0</span> Schüler beigetreten</p>
+    <div class="people" id="tList"></div>
+    <button id="btnDraw">🎲 Jetzt auslosen</button>
+    <p class="err" id="errTeacher"></p>
+    <div class="box hidden" id="tDone" style="text-align:center">✅ <b>Ausgelost!</b><br>Alle Schüler sehen jetzt auf ihrem Handy ihren Wichtelpartner.</div>
+  </section>
+
 </div>
 </div>
 
-<footer>Wichtel-Ziehung · zufällig & geheim · 🎅</footer>
+<footer>Klassen-Wichteln · zufällig & geheim · 🎅</footer>
 
 <script>
 (function(){
-  // Datenbank (Supabase)
   const API = "https://svtmomxzoztfmrbaubgk.supabase.co/rest/v1/rpc/";
   const KEY = "sb_publishable_plU4sPiRtll3n-twJG8i2Q_vCi2TMGl";
   const rpc = (fn, body) => fetch(API + fn, {
-    method: "POST",
-    headers: { "apikey": KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(body || {})
+    method:"POST", headers:{ "apikey":KEY, "Content-Type":"application/json" }, body:JSON.stringify(body||{})
   }).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
 
-  let PEOPLE = [];
   const $ = id => document.getElementById(id);
-
-  // Chips (wer schon gezogen hat, ist durchgestrichen)
-  async function renderPeople(){
-    try{
-      const list = await rpc("wichtel_status");
-      PEOPLE = list.map(p=>p.name);
-      $("people").innerHTML = list.map(p=>`<span class="chip${p.gezogen?" done":""}">${p.gezogen?"✅ ":""}${p.name}</span>`).join("");
-    }catch(e){
-      $("people").innerHTML = '<span class="chip">Lade Teilnehmer …</span>';
-      setTimeout(renderPeople, 3000);
-    }
-  }
-  renderPeople();
-
-  function show(n){["step1","step2","step3"].forEach((s,i)=>$(s).classList.toggle("hidden",i+1!==n))}
-
-  const FEHLER = {
-    unbekannt: "Diesen Namen gibt es in der Wichtel-Gruppe nicht.",
-    passwort: "Das Passwort passt nicht zu diesem Namen. 🔒",
-    schon_gezogen: "Du hast schon gezogen! Jeder darf nur einmal. 🎅"
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const store = {
+    get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+    set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+    del(k){try{localStorage.removeItem(k)}catch(e){}}
   };
+  const VIEWS = ["v-start","v-name","v-pin","v-wait","v-ready","v-spin","v-result","v-create","v-teacher"];
+  function show(v){ VIEWS.forEach(x => $(x).classList.toggle("hidden", x!==v)); }
+  let poll = null;
+  function stopPoll(){ clearInterval(poll); poll = null; }
 
-  let busy = false;
-  async function draw(){
-    if(busy) return;
-    const name = $("name").value.trim();
-    const pw = $("pw").value.trim();
-    $("err").textContent = "";
-    if(!name){ $("err").textContent = "Bitte gib deinen Namen ein."; return; }
-    if(!pw){ $("err").textContent = "Bitte gib dein Passwort ein."; return; }
+  // ---------- Namensliste ----------
+  let NL = null;
+  const loadNL = () => NL ? Promise.resolve(NL) : fetch("n.json").then(r=>r.json()).then(d=>{
+    NL = { a:new Set(d.a.split(",")), b:new Set(d.b.split(",")) }; return NL;
+  }).catch(()=>null);
+  function art(full){
+    if(!NL) return "u";
+    const plain = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+    const first = full.trim().split(/\s+/)[0].toLowerCase();
+    for(const c of [first, first.split("-")[0], plain(first), plain(first.split("-")[0])]){
+      if(NL.a.has(c)) return "m";
+      if(NL.b.has(c)) return "w";
+    }
+    return "u";
+  }
 
-    busy = true; $("drawBtn").textContent = "⏳ Einen Moment …";
-    let res;
-    try{ res = await rpc("wichtel_ziehen", { p_name: name, p_passwort: pw }); }
-    catch(e){ res = { ok:false, fehler:"netz" }; }
-    busy = false; $("drawBtn").textContent = "🎁 Wichtel ziehen";
-
-    if(!res.ok){
-      $("err").textContent = FEHLER[res.fehler] || "Verbindungsproblem – bitte nochmal versuchen.";
-      if(res.fehler === "schon_gezogen") say("Ho ho ho! Du hast schon gezogen. Einmal reicht! 😉");
-      if(res.fehler === "passwort") say("Hmm… das Passwort stimmt nicht. Schummeln gilt nicht! 🧐");
-      renderPeople();
+  // ---------- Schüler ----------
+  let code = "";
+  async function checkCode(){
+    const c = $("joinCode").value.trim().toUpperCase();
+    $("errStart").textContent = "";
+    if(c.length < 6){ $("errStart").textContent = "Der Code hat 6 Zeichen."; return; }
+    let r; try{ r = await rpc("wk_klasse_info", {p_code:c}); }catch(e){ $("errStart").textContent = "Verbindungsproblem – nochmal versuchen."; return; }
+    if(!r){ $("errStart").textContent = "Diesen Code gibt es nicht. 🤔"; return; }
+    code = c;
+    $("nameKlasse").textContent = "Klasse " + r.name;
+    if(r.status !== "offen"){
+      show("v-pin"); $("errPin").textContent = "In dieser Klasse wurde schon ausgelost. Melde dich mit deinem PIN an.";
       return;
     }
+    show("v-name"); loadNL(); setTimeout(()=>$("joinName").focus(),50);
+  }
 
-    const me = res.name, target = res.ziel;
-    $("pw").value = "";
-    const others = PEOPLE.filter(p=>p!==me);
-    show(2);
-    say("Trommelwirbel… 🥁 Ich ziehe für dich, " + me + "!");
+  let busy = false;
+  async function join(){
+    if(busy) return;
+    const name = $("joinName").value.trim().replace(/\s+/g," ");
+    $("errName").textContent = "";
+    if(name.length < 2){ $("errName").textContent = "Bitte gib deinen Namen ein."; return; }
+    busy = true; $("btnJoin").disabled = true;
+    await loadNL();
+    let r; try{ r = await rpc("wk_beitreten", {p_code:code, p_name:name, p_g:art(name)}); }catch(e){ r = {ok:false, fehler:"netz"}; }
+    busy = false; $("btnJoin").disabled = false;
+    if(!r.ok){
+      $("errName").textContent = ({
+        code:"Diesen Code gibt es nicht mehr.", geschlossen:"In dieser Klasse wurde schon ausgelost.",
+        name_vergeben:"Diesen Namen gibt es in der Klasse schon. Schon beigetreten? Dann mit PIN anmelden.",
+        name:"Bitte gib deinen Namen ein."
+      })[r.fehler] || "Verbindungsproblem – nochmal versuchen.";
+      return;
+    }
+    store.set("wk_token", r.token);
+    say(`Willkommen, ${esc(r.name)}! 🎉 Dein PIN ist <b>${r.pin}</b>. Gut merken!`);
+    me();
+  }
 
-    // Lostrommel-Animation, wird immer langsamer
+  async function pinLogin(){
+    const name = $("pinName").value.trim(), pin = $("pinPin").value.trim();
+    $("errPin").textContent = "";
+    if(!name || pin.length !== 4){ $("errPin").textContent = "Name und 4-stelliger PIN bitte."; return; }
+    $("btnPin").disabled = true;
+    let r; try{ r = await rpc("wk_pin_login", {p_code:code, p_name:name, p_pin:pin}); }catch(e){ r = {ok:false}; }
+    $("btnPin").disabled = false;
+    if(!r.ok){ $("errPin").textContent = "Name oder PIN stimmt nicht. 🔒"; return; }
+    store.set("wk_token", r.token); me();
+  }
+
+  let ME = null, revealed = false;
+  async function me(){
+    const t = store.get("wk_token");
+    if(!t){ show("v-start"); return; }
+    let r; try{ r = await rpc("wk_ich", {p_token:t}); }catch(e){ setTimeout(me, 3000); return; }
+    if(!r){ store.del("wk_token"); show("v-start"); return; }
+    ME = r;
+    if(r.status === "gelost"){
+      stopPoll();
+      if(store.get("wk_seen_"+t)) showResult(); else if(!revealed){ show("v-ready"); say("Ho ho ho! 🎅 Es ist so weit, dein Wichtel wartet!"); }
+      return;
+    }
+    $("waitHello").textContent = "Hallo " + r.name + "!";
+    $("waitKlasse").textContent = r.klasse;
+    $("waitCount").textContent = r.anzahl;
+    $("waitPin").textContent = r.pin;
+    show("v-wait");
+    if(!poll) poll = setInterval(me, 4000);
+  }
+
+  function reveal(){
+    revealed = true;
+    const target = ME.ziel, others = (ME.namen||[]).filter(n => n !== ME.name);
+    show("v-spin");
+    say("Trommelwirbel… 🥁 Ich ziehe komplett zufällig für dich!");
     let i = 0, delay = 60, total = 0;
-    const slot = $("slot");
+    const pool = others.sort(()=>Math.random()-.5);
     (function spin(){
-      slot.textContent = others[i++ % others.length];
+      $("slot").textContent = pool[i++ % pool.length] || "🎁";
       total += delay;
-      if(total < 2600){ delay *= 1.08; setTimeout(spin, delay); }
-      else { slot.textContent = target; setTimeout(()=>reveal(me,target), 700); }
+      if(total < 3000){ delay *= 1.08; setTimeout(spin, delay); }
+      else { $("slot").textContent = target; setTimeout(()=>{ store.set("wk_seen_"+store.get("wk_token"),"1"); showResult(); confetti(); }, 700); }
     })();
   }
 
-  // Sprechblase
-  const RULE = 'Ho ho ho! 🎅 <b>Wichtel-Regel:</b><br>Das Geschenk darf <span class="price">0 – 20 €</span> kosten, <b>maximal 20 €!</b>';
+  function showResult(){
+    $("resHello").textContent = "Hallo " + ME.name + "! 🎅";
+    $("resName").textContent = ME.ziel || "?";
+    $("resRule").textContent = `🎁 Geschenk-Wert: 0 – ${ME.budget} € (maximal ${ME.budget} €!)`;
+    show("v-result");
+    say(`Ho ho ho, ${esc(ME.name)}! Denk dran: <b>maximal ${ME.budget} €!</b> 🎁`);
+  }
+
+  // ---------- Lehrer ----------
+  async function create(){
+    const name = $("crName").value.trim(), budget = parseInt($("crBudget").value,10) || 10;
+    $("errCreate").textContent = "";
+    if(!name){ $("errCreate").textContent = "Bitte gib einen Klassennamen ein."; return; }
+    $("btnCreate").disabled = true;
+    let r; try{ r = await rpc("wk_klasse_erstellen", {p_name:name, p_budget:budget}); }catch(e){ r = {ok:false}; }
+    $("btnCreate").disabled = false;
+    if(!r.ok){ $("errCreate").textContent = "Das hat nicht geklappt – nochmal versuchen."; return; }
+    location.hash = "lehrer=" + r.admin;
+    teacher(r.admin);
+  }
+
+  const base = () => location.origin + location.pathname;
+  async function teacher(admin){
+    let r; try{ r = await rpc("wk_lehrer", {p_admin:admin}); }catch(e){ setTimeout(()=>teacher(admin), 3000); return; }
+    if(!r){ location.hash = ""; show("v-start"); $("errStart").textContent = "Diesen Lehrer-Link gibt es nicht."; return; }
+    $("tName").textContent = "Klasse " + r.name;
+    $("tCode").textContent = r.code;
+    $("tAdminLink").textContent = base() + "#lehrer=" + admin;
+    $("tCount").textContent = r.mitglieder.length;
+    const open = r.status === "offen";
+    $("tList").innerHTML = r.mitglieder.map(m =>
+      `<span class="chip">${esc(m.name)}${open?`<span class="x" data-id="${m.id}" title="Entfernen">✕</span>`:""}</span>`).join("")
+      || '<span style="opacity:.6">Noch niemand – teile den Code!</span>';
+    $("btnDraw").classList.toggle("hidden", !open);
+    $("tDone").classList.toggle("hidden", open);
+    $("btnDraw").disabled = r.mitglieder.length < 3;
+    if(r.mitglieder.length < 3 && open) $("errTeacher").textContent = "Mindestens 3 Schüler nötig.";
+    else if(open) $("errTeacher").textContent = "";
+    show("v-teacher");
+    if(!poll && open) poll = setInterval(()=>teacher(admin), 4000);
+    if(!open) stopPoll();
+  }
+
+  async function draw(){
+    const admin = location.hash.split("lehrer=")[1];
+    const n = $("tCount").textContent;
+    if(!confirm(`Jetzt für alle ${n} Schüler auslosen? Danach kann niemand mehr beitreten.`)) return;
+    $("btnDraw").disabled = true;
+    let r; try{ r = await rpc("wk_auslosen", {p_admin:admin}); }catch(e){ r = {ok:false}; }
+    if(!r.ok){ $("errTeacher").textContent = r.fehler === "zu_wenige" ? "Mindestens 3 Schüler nötig." : "Das hat nicht geklappt."; $("btnDraw").disabled = false; return; }
+    stopPoll(); confetti();
+    say("Ho ho ho! 🎲 Alles ausgelost – komplett zufällig!");
+    teacher(admin);
+  }
+
+  function copy(text, btn){
+    const done = () => { const o = btn.textContent; btn.textContent = "✅ Kopiert!"; setTimeout(()=>btn.textContent=o, 1500); };
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(done, ()=>prompt("Kopieren:", text));
+    else prompt("Kopieren:", text);
+  }
+
+  // ---------- Events ----------
+  $("btnCode").onclick = checkCode;
+  $("joinCode").addEventListener("keydown", e => { if(e.key==="Enter") checkCode(); });
+  $("btnJoin").onclick = join;
+  $("joinName").addEventListener("keydown", e => { if(e.key==="Enter") join(); });
+  $("toPin").onclick = () => { show("v-pin"); $("pinName").value = $("joinName").value; };
+  $("btnPin").onclick = pinLogin;
+  $("pinPin").addEventListener("keydown", e => { if(e.key==="Enter") pinLogin(); });
+  $("backName").onclick = () => show("v-name");
+  $("backStart1").onclick = () => show("v-start");
+  $("backStart2").onclick = () => show("v-start");
+  $("toTeacher").onclick = () => { show("v-create"); say("Ho ho ho! Lege eine Klasse an und teile den Code mit allen. 🎄"); };
+  $("btnCreate").onclick = create;
+  $("btnReveal").onclick = reveal;
+  $("btnDraw").onclick = draw;
+  $("tList").onclick = async e => {
+    const id = e.target.dataset && e.target.dataset.id; if(!id) return;
+    if(!confirm("Diesen Schüler entfernen?")) return;
+    await rpc("wk_entfernen", {p_admin:location.hash.split("lehrer=")[1], p_id:id}).catch(()=>{});
+    teacher(location.hash.split("lehrer=")[1]);
+  };
+  $("btnCopyJoin").onclick = e => copy(base() + "#code=" + $("tCode").textContent, e.target);
+  $("btnCopyAdmin").onclick = e => copy($("tAdminLink").textContent, e.target);
+  $("logout1").onclick = () => { if(confirm("Abmelden? Mit deinem PIN kannst du dich wieder anmelden.")){ store.del("wk_token"); show("v-start"); } };
+
+  // ---------- Start ----------
+  function route(){
+    stopPoll();
+    const h = location.hash.slice(1);
+    if(h.startsWith("lehrer=")) return teacher(h.split("=")[1]);
+    if(store.get("wk_token")) return me();
+    if(h.startsWith("code=")){ $("joinCode").value = h.split("=")[1]; return checkCode(); }
+    show("v-start");
+  }
+  route();
+
+  // ---------- Sprechblase ----------
   let typing = null;
   function say(html, speed){
     const el = $("bubbleText");
-    clearTimeout(typing);
-    el.classList.add("cursor");
-    // Text Zeichen für Zeichen tippen, HTML-Tags am Stück
-    const parts = html.match(/<[^>]+>|&[a-z]+;|[\s\S]/gu);
+    clearTimeout(typing); el.classList.add("cursor");
+    const parts = html.match(/<[^>]+>|&[a-z#0-9]+;|[\s\S]/gu);
     let i = 0, out = "";
     (function tick(){
-      if(i < parts.length){
-        out += parts[i++];
-        el.innerHTML = out;
-        typing = setTimeout(tick, parts[i-1].startsWith("<") ? 0 : (speed||28));
-      } else el.classList.remove("cursor");
+      if(i < parts.length){ out += parts[i++]; el.innerHTML = out;
+        typing = setTimeout(tick, parts[i-1].startsWith("<") ? 0 : (speed||26)); }
+      else el.classList.remove("cursor");
     })();
   }
-  setTimeout(()=>say(RULE), 900);
+  setTimeout(()=>{ if(!$("bubbleText").textContent) say("Ho ho ho! 🎅 Willkommen beim <b>Klassen-Wichteln</b>! Die Ziehung ist <b>komplett zufällig</b>."); }, 900);
 
   const santa = $("santa");
-  const jokes = [
-    "Ho ho ho! Nicht kitzeln! 😆",
-    "Wichtig: <b>maximal 20 €!</b> 💶",
-    "Ich hab dich gesehen… warst du brav? 👀",
-    "Meine Rentiere fliegen gleich wieder vorbei! 🦌",
-    RULE
-  ];
+  const jokes = ["Ho ho ho! Nicht kitzeln! 😆","Ich hab dich gesehen… warst du brav? 👀",
+    "Meine Rentiere fliegen gleich wieder vorbei! 🦌","Psst… wen du ziehst, bleibt geheim! 🤫",
+    "Selbstgemachte Geschenke sind die besten! 🎨"];
   let j = 0;
-  santa.addEventListener("click",()=>{
-    santa.classList.remove("jump"); void santa.offsetWidth; santa.classList.add("jump");
-    say(jokes[j++ % jokes.length], 18);
-  });
-
-  // Lichterkette + Sterne
-  const n = Math.max(10, Math.floor(innerWidth/45));
-  $("lights").innerHTML = '<span class="bulb"></span>'.repeat(n);
-  let st = "";
-  for(let i=0;i<70;i++) st += `<span class="star" style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${Math.random()*2}s;animation-duration:${1+Math.random()*2}s"></span>`;
-  $("stars").innerHTML = st;
-
-  function reveal(me,target){
-    say("Ho ho ho, " + me + "! 🎉 Viel Spaß beim Besorgen. Denk dran: <b>maximal 20 €!</b>");
-    $("hello").textContent = "Hallo " + me + "! 🎅";
-    $("result").textContent = target;
-    show(3);
-    confetti();
-  }
+  santa.addEventListener("click",()=>{ santa.classList.remove("jump"); void santa.offsetWidth; santa.classList.add("jump"); say(jokes[j++ % jokes.length], 18); });
 
   function confetti(){
     const colors=["#f4c95d","#c8102e","#1f6f4a","#ffffff","#7fd1ff"];
     for(let i=0;i<90;i++){
-      const c=document.createElement("div");
-      c.className="confetti";
-      const s=6+Math.random()*8;
-      Object.assign(c.style,{left:Math.random()*100+"vw",width:s+"px",height:s*0.6+"px",
-        background:colors[i%colors.length],animationDuration:(2+Math.random()*2.5)+"s",
-        animationDelay:Math.random()*0.6+"s",borderRadius:"2px"});
-      document.body.appendChild(c);
-      setTimeout(()=>c.remove(),5500);
+      const c=document.createElement("div"); c.className="confetti"; const s=6+Math.random()*8;
+      Object.assign(c.style,{left:Math.random()*100+"vw",width:s+"px",height:s*0.6+"px",background:colors[i%colors.length],
+        animationDuration:(2+Math.random()*2.5)+"s",animationDelay:Math.random()*0.6+"s",borderRadius:"2px"});
+      document.body.appendChild(c); setTimeout(()=>c.remove(),5500);
     }
   }
 
-  $("drawBtn").onclick = draw;
-  ["name","pw"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") draw(); }));
-  $("backBtn").onclick = ()=>{ $("name").value=""; renderPeople(); show(1); say(RULE); };
-
-  // Schnee
+  // ---------- Deko ----------
+  $("lights").innerHTML = '<span class="bulb"></span>'.repeat(Math.max(10, Math.floor(innerWidth/45)));
+  let st = "";
+  for(let i=0;i<70;i++) st += `<span class="star" style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${Math.random()*2}s;animation-duration:${1+Math.random()*2}s"></span>`;
+  $("stars").innerHTML = st;
   const cv=$("snow"), ctx=cv.getContext("2d"); let W,H,flakes=[];
   function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
   resize(); addEventListener("resize",resize);
   for(let i=0;i<120;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.3+Math.random()*1.2,d:Math.random()*Math.PI*2});
   (function loop(){
     ctx.clearRect(0,0,W,H); ctx.fillStyle="rgba(255,255,255,.8)";
-    flakes.forEach(f=>{f.y+=f.s; f.d+=.01; f.x+=Math.sin(f.d)*.4;
-      if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    flakes.forEach(f=>{f.y+=f.s; f.d+=.01; f.x+=Math.sin(f.d)*.4; if(f.y>H){f.y=-5;f.x=Math.random()*W}
       ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill();});
     requestAnimationFrame(loop);
   })();
